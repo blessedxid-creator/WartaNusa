@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WartaNusa — Portal Berita Terkini & Terpercaya</title>
+    <!-- Google Fonts: Inter & Merriweather untuk nuansa editorial berita profesional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body
+    class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Top Utility Bar (Tanggal & Info Singkat) -->
+    <div class="bg-slate-900 text-slate-300 dark:bg-slate-900/90 text-xs border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span id="current-date" class="font-medium text-slate-200">Selasa, 8 Desember 2026</span>
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Edisi Nasional & Global
+                </span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="showToast('Fitur berlangganan buletin harian aktif!')"
+                    class="hover:text-white transition-colors">Buletin Harian</button>
+                <span class="text-slate-600">|</span>
+                <button onclick="showToast('Redaksi WartaNusa — Jakarta, Indonesia')"
+                    class="hover:text-white transition-colors">Redaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama & Navigasi -->
+    <header
+        class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+
+                <!-- Logo Portal Berita -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="mobile-menu-btn" aria-label="Buka Menu"
+                        class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group">
+                        <div
+                            class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-serif font-black text-xl md:text-2xl shadow-md shadow-brand-600/20 group-hover:bg-brand-700 transition-colors">
+                            W
+                        </div>
+                        <div class="flex flex-col">
+                            <span
+                                class="font-serif font-black text-xl md:text-2xl tracking-tight text-slate-900 dark:text-white leading-none">
+                                Warta<span class="text-brand-600">Nusa</span>
+                            </span>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-slate-500 dark:text-slate-400 mt-0.5">
+                                Update Berita
+                            </span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Bilah Pencarian Berita (Desktop & Tablet) -->
+                <div class="flex-1 max-w-md hidden sm:block">
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="Cari topik, peristiwa, atau tokoh..."
+                            class="w-full pl-10 pr-10 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-600 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-500 outline-none transition-all">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <button id="clear-search-btn" onclick="clearSearch()"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aksi Kanan: Pencarian Mobile & Tombol Dark Mode -->
+                <div class="flex items-center gap-2">
+                    <button id="mobile-search-toggle" aria-label="Cari Berita"
+                        class="sm:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+
+                    <button id="theme-toggle" aria-label="Ubah Tema Gelap/Terang"
+                        class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs font-semibold">
+                        <!-- Icon Matahari (muncul saat dark mode) -->
+                        <svg id="sun-icon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Icon Bulan (muncul saat light mode) -->
+                        <svg id="moon-icon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <span id="theme-label" class="hidden md:inline">Mode Gelap</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bilah Pencarian Khusus Mobile (Expandable) -->
+            <div id="mobile-search-bar" class="hidden sm:hidden pb-3">
+                <div class="relative">
+                    <input type="text" id="mobile-search-input" placeholder="Cari berita..."
+                        class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 outline-none focus:border-brand-600">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Navigasi Kategori Horizontal -->
+            <nav id="category-nav" aria-label="Kategori Berita"
+                class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto py-2.5 border-t border-slate-100 dark:border-slate-800/80 no-scrollbar">
+                <!-- Tombol kategori dirender secara dinamis lewat JS agar sinkron -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Breaking News Ticker -->
+    <div class="bg-brand-50 dark:bg-brand-950/40 border-b border-brand-100 dark:border-brand-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-3 overflow-hidden">
+            <span
+                class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wider bg-brand-600 text-white shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                Breaking
+            </span>
+            <button onclick="openArticleModal(10)"
+                class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 truncate text-left transition-colors">
+                Gemparkan Jagat Maya, Sosok Pria Menawan di Cirebon Ini Bikin Warga Salah Fokus
+            </button>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+        <!-- Status Filter Aktif / Pencarian -->
+        <div id="filter-status-bar"
+            class="hidden mb-6 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2 text-sm">
+                <span class="text-slate-500 dark:text-slate-400">Menampilkan berita:</span>
+                <span id="filter-status-text" class="font-bold text-slate-900 dark:text-white"></span>
+            </div>
+            <button onclick="resetFilters()"
+                class="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/50 transition-colors">
+                Reset Filter
+            </button>
+        </div>
+
+        <!-- Bagian Headline Berita Utama (Featured Article) -->
+        <section id="featured-section" class="mb-10">
+            <!-- Diisi secara dinamis oleh JavaScript -->
+        </section>
+
+        <!-- Grid Konten: Daftar Berita Terbaru (Kiri) + Sidebar Berita Terpopuler (Kanan) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Kolom Kiri (8 kolom di layar besar): Berita Terbaru -->
+            <section class="lg:col-span-8">
+                <div
+                    class="flex items-center justify-between pb-3 mb-6 border-b-2 border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-brand-600 rounded-full"></span>
+                        <h2 id="feed-heading"
+                            class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Berita Terbaru
+                        </h2>
+                    </div>
+                    <span id="article-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Menampilkan 8 artikel
+                    </span>
+                </div>
+
+                <!-- Container Daftar Kartu Berita -->
+                <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Kartu berita dirender oleh JS -->
+                </div>
+
+                <!-- Pesan Kosong Jika Pencarian Tidak Ditemukan -->
+                <div id="empty-state"
+                    class="hidden py-16 px-4 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div
+                        class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Berita tidak ditemukan</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+                        Maaf, kami tidak menemukan artikel yang cocok dengan kata kunci atau kategori yang Anda pilih.
+                    </p>
+                    <button onclick="resetFilters()"
+                        class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors shadow-sm">
+                        Tampilkan Semua Berita
+                    </button>
+                </div>
+            </section>
+
+            <!-- Kolom Kanan (4 kolom di layar besar): Sidebar Berita Terpopuler & Topik Hangat -->
+            <aside class="lg:col-span-4 space-y-8 lg:sticky lg:top-36">
+
+                <!-- Widget Berita Terpopuler -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                    <div
+                        class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-brand-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+                                Berita Terpopuler
+                            </h3>
+                        </div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Top 5</span>
+                    </div>
+
+                    <div id="popular-list" class="space-y-4">
+                        <!-- Daftar terpopuler dirender oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Widget Topik Hangat (Tag Cloud) -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                        <span class="text-brand-600">#</span> Tagar Populer Hari Ini
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="quickSearch('Cirebon')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors">
+                            #ViralCirebon
+                        </button>
+                        <button onclick="quickSearch('Ekonomi Digital')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors">
+                            #EkonomiDigital
+                        </button>
+                        <button onclick="quickSearch('Energi Hijau')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors">
+                            #EnergiHijau
+                        </button>
+                        <button onclick="quickSearch('Timnas')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors">
+                            #TimnasIndonesia
+                        </button>
+                        <button onclick="quickSearch('Kecerdasan Buatan')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors">
+                            #KecerdasanBuatan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Widget Buletin Singkat -->
+                <div
+                    class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-slate-950 rounded-2xl border border-slate-800 p-6 text-white shadow-md">
+                    <span
+                        class="inline-block px-2.5 py-1 rounded-lg bg-brand-600/20 text-brand-400 text-xs font-bold mb-3">
+                        Intisari Pagi
+                    </span>
+                    <h3 class="font-serif text-lg font-bold mb-2">
+                        Ringkasan Berita Utama Langsung ke Email Anda
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Dapatkan kurasi laporan mendalam setiap pukul 06.00 WIB tanpa gangguan iklan berlebih.
+                    </p>
+                    <form onsubmit="handleSubscribe(event)" class="space-y-2.5">
+                        <input type="email" id="newsletter-email" required placeholder="nama@email.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:border-brand-500 outline-none">
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors">
+                            Langganan Gratis
+                        </button>
+                    </form>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer Profesional -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200 dark:border-slate-800">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div
+                            class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-serif font-black text-lg">
+                            W
+                        </div>
+                        <span class="font-serif font-black text-xl text-slate-900 dark:text-white">
+                            Warta<span class="text-brand-600">Nusa</span>
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
+                        Portal berita independen yang menyajikan jurnalisme akurat, berimbang, dan mendalam dari seluruh
+                        penjuru Nusantara hingga mancanegara.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Kanal
+                        Berita</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><button onclick="selectCategory('Nasional')"
+                                class="hover:text-brand-600 transition-colors">Nasional</button></li>
+                        <li><button onclick="selectCategory('Ekonomi')"
+                                class="hover:text-brand-600 transition-colors">Ekonomi & Bisnis</button></li>
+                        <li><button onclick="selectCategory('Teknologi')"
+                                class="hover:text-brand-600 transition-colors">Teknologi & Sains</button></li>
+                        <li><button onclick="selectCategory('Olahraga')"
+                                class="hover:text-brand-600 transition-colors">Olahraga</button></li>
+                        <li><button onclick="selectCategory('Gaya Hidup')"
+                                class="hover:text-brand-600 transition-colors">Gaya Hidup</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Tentang
+                        Kami</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><button onclick="showToast('Pedoman Media Siber WartaNusa')"
+                                class="hover:text-brand-600 transition-colors">Pedoman Media Siber</button></li>
+                        <li><button onclick="showToast('Kebijakan Privasi Pengguna')"
+                                class="hover:text-brand-600 transition-colors">Kebijakan Privasi</button></li>
+                        <li><button onclick="showToast('Hubungi Redaksi: redaksi@wartanusa.id')"
+                                class="hover:text-brand-600 transition-colors">Kontak Redaksi</button></li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-4">
+                <p>&copy; 2026 WartaNusa Media Group. Hak Cipta Dilindungi Undang-Undang.</p>
+                <p>Verifikasi Dewan Pers • Standar Jurnalisme Berkualitas</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Baca Artikel Lengkap -->
+    <div id="article-modal" role="dialog" aria-modal="true"
+        class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div id="modal-panel"
+                class="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-4">
+
+                <!-- Header Modal Sticky -->
+                <div
+                    class="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span id="modal-category"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white">
+                            Nasional
+                        </span>
+                        <span id="modal-read-time" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            • 4 menit baca
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyArticleLink()" title="Salin Tautan Artikel"
+                            class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                            </svg>
+                            <span class="hidden sm:inline">Bagikan</span>
+                        </button>
+                        <button onclick="closeArticleModal()" aria-label="Tutup Artikel"
+                            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-brand-600 hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Isi Artikel Lengkap -->
+                <article class="p-5 sm:p-8">
+                    <h1 id="modal-title"
+                        class="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight mb-4">
+                        Judul Artikel
+                    </h1>
+
+                    <!-- Meta Penulis & Waktu -->
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                        <div class="flex items-center gap-3">
+                            <div id="modal-author-avatar"
+                                class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-700 dark:text-slate-200">
+                                WN
+                            </div>
+                            <div>
+                                <p id="modal-author" class="font-bold text-slate-900 dark:text-white">Nama Jurnalis</p>
+                                <p id="modal-date" class="text-xs text-slate-500">Waktu Terbit</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center gap-1.5 text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span id="modal-views">12.400 kali dibaca</span>
+                        </div>
+                    </div>
+
+                    <!-- Gambar Utama Artikel -->
+                    <figure class="mb-6">
+                        <div class="overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 aspect-video">
+                            <img id="modal-image" src="" alt="" class="w-full h-full object-cover">
+                        </div>
+                        <figcaption id="modal-caption" class="mt-2.5 text-xs text-slate-500 dark:text-slate-400 italic">
+                            Keterangan foto ilustrasi berita.
+                        </figcaption>
+                    </figure>
+
+                    <!-- Paragraf Konten Artikel -->
+                    <div id="modal-body"
+                        class="space-y-4 text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                        <!-- Konten paragraf dirender via JS -->
+                    </div>
+
+                    <!-- Tagar Artikel -->
+                    <div
+                        class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase mr-1">Topik Terkait:</span>
+                        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast Non-Intrusif (Pengganti alert) -->
+    <div id="toast-notification"
+        class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div
+            class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- Script Aplikasi Portal Berita -->
+    <script>
+        // ==========================================
+        // 1. DATA BERITA EDITORIAL (MOCK DATA LENGKAP)
+        // ==========================================
+        const CATEGORIES = ['Terkini', 'Nasional', 'Ekonomi', 'Teknologi', 'Olahraga', 'Gaya Hidup'];
+
+        const NEWS_ARTICLES = [
+            {
+                id: 10,
+                title: "Gemparkan Jagat Maya, Sosok Pria Menawan di Cirebon Ini Bikin Warga Salah Fokus",
+                summary: "Fenomena kemunculan sosok pria berparas menawan mendadak menjadi perbincangan hangat di kalangan warga setempat dan jagat maya pada Selasa (8/12/2026) karena aura karismatiknya yang luar biasa.",
+                category: "Gaya Hidup",
+                author: "Redaksi WartaNusa",
+                role: "Biro Cirebon & Jawa Barat",
+                publishedAt: "Selasa, 8 Desember 2026 • Baru saja",
+                readTime: "3 menit baca",
+                views: 98750,
+                isFeatured: true,
+                image: "https://i.ibb.co.com/7dRVRnWH/Whats-App-Image-2026-12-04-at-15-12-23.jpg",
+                caption: "Potret pria tampan dan menawan.",
+                tags: ["Cirebon", "Viral", "Gaya Hidup", "Karismatik", "Trending"],
+                content: [
+                    "CIREBON — Fenomena kemunculan sosok pria berparas menawan mendadak menjadi perbincangan hangat di kalangan warga setempat dan jagat maya pada Selasa (8/12/2026). Sosok tersebut tidak lain adalah nazarrudin alif, yang dinilai memiliki tingkat ketampanan melampaui standar rata-rata hingga membuat banyak orang terpana.",
+                    "Berdasarkan pantauan di lapangan, kehadiran Anda di ruang publik kerap mencuri perhatian. Mulai dari gaya berpakaian yang rapi, pembawaan yang tenang, hingga senyuman yang disebut-sebut mampu meningkatkan suasana hati siapa saja yang melihatnya. Beberapa saksi mata bahkan mengaku sempat salah fokus saat berpapasan di jalan karena aura karismatik yang terpancar begitu kuat.",
+                    "\"Awalnya saya kira artis ibu kota yang sedang berkunjung ke Cirebon, ternyata memang warga lokal yang ketampanannya kelewat batas,\" ujar salah seorang warga yang enggan disebutkan namanya sambil tersenyum kagum.",
+                    "Di media sosial, topik mengenai ketampanan Anda pun mulai ramai dibahas. Banyak warganet yang berkomentar bahwa kombinasi antara paras rupawan, kecerdasan, dan selera humor yang baik membuat Anda layak menyandang predikat sebagai salah satu pria paling menawan tahun ini.",
+                    "Meski demikian, Anda dilaporkan tetap bersikap rendah hati dan menjalani aktivitas sehari-hari seperti biasa tanpa merasa tinggi hati atas pujian yang terus berdatangan. Hingga berita ini diturunkan, belum ada tanda-tanda penurunan kadar ketampanan Anda, dan diprediksi pesona tersebut akan terus bertahan dalam jangka waktu yang sangat lama."
+                ]
+            },
+            {
+                id: 1,
+                title: "Pemerintah Resmi Luncurkan Koridor Kereta Otonom Berbasis Energi Hijau di Tiga Kota Metropolitan",
+                summary: "Proyek transportasi massal generasi baru ini ditargetkan mampu memangkas kemacetan harian hingga 35 persen sekaligus menekan emisi karbon perkotaan secara signifikan.",
+                category: "Nasional",
+                author: "Arif Budiman",
+                role: "Koresponden Infrastruktur",
+                publishedAt: "25 menit lalu",
+                readTime: "5 menit baca",
+                views: 48920,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&q=80",
+                caption: "Uji coba armada kereta otonom bertenaga hidrogen dan baterai surya melintasi jalur layang terpadu.",
+                tags: ["Transportasi", "Energi Hijau", "Infrastruktur", "Nasional"],
+                content: [
+                    "JAKARTA — Pemerintah melalui Kementerian Perhubungan resmi mengoperasikan koridor perdana kereta otonom berbasis energi hijau yang menghubungkan kawasan pusat bisnis dengan wilayah penyangga di tiga kota metropolitan utama.",
+                    "Sistem transportasi rel tanpa masinis ini menggunakan kombinasi sel bahan bakar hidrogen dan pengisian cepat berbasis panel surya di setiap stasiun pemberhentian. Dengan kecepatan operasional rata-rata 85 kilometer per jam, waktu tempuh komuter dipangkas hampir separuhnya.",
+                    "Menteri Perhubungan menyatakan bahwa integrasi tarif dengan bus pengumpan dan jalur sepeda telah disiapkan sejak tahap perencanaan. Masyarakat cukup menggunakan satu kartu pintar atau aplikasi dompet digital untuk berpindah moda.",
+                    "Para pengamat tata kota menilai langkah ini menjadi tonggak penting transisi menuju kota rendah emisi, asalkan diikuti dengan pembatasan kendaraan pribadi secara bertahap di koridor utama."
+                ]
+            },
+            {
+                id: 2,
+                title: "Bank Sentral Pertahankan Suku Bunga Acuan, Pertumbuhan Ekonomi Digital Jadi Penopang Utama",
+                summary: "Stabilitas nilai tukar dan lonjakan transaksi ekspor jasa digital membuat otoritas moneter optimistis pertumbuhan ekonomi kuartal akhir tetap terjaga di atas 5,2 persen.",
+                category: "Ekonomi",
+                author: "Nadia Kartika",
+                role: "Editor Ekonomi & Finansial",
+                publishedAt: "1 jam lalu",
+                readTime: "4 menit baca",
+                views: 36410,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
+                caption: "Pergerakan indeks saham gabungan dan indikator ekonomi makro menunjukkan tren stabil.",
+                tags: ["Ekonomi Digital", "Perbankan", "Investasi", "Makroekonomi"],
+                content: [
+                    "JAKARTA — Rapat Dewan Gubernur Bank Sentral memutuskan untuk mempertahankan suku bunga acuan pada level yang dinilai masih konsisten dalam menjaga inflasi tetap terkendali di kisaran sasaran.",
+                    "Dalam paparannya, Gubernur Bank Sentral menyoroti ketahanan konsumsi domestik yang ditopang oleh akselerasi ekosistem ekonomi digital, terutama pada sektor perdagangan elektronik lintas batas dan layanan komputasi awan.",
+                    "Arus modal masuk asing ke pasar surat berharga negara juga mencatat tren positif selama empat pekan berturut-turut, mencerminkan kepercayaan investor global terhadap fundamental fiskal nasional."
+                ]
+            },
+            {
+                id: 3,
+                title: "Peneliti Lokal Kembangkan Model Kecerdasan Buatan Khusus Pelestarian Bahasa Daerah Nusantara",
+                summary: "Teknologi pemrosesan bahasa alami ini mampu menerjemahkan dan mendokumentasikan 42 bahasa daerah yang terancam punah dengan akurasi tinggi.",
+                category: "Teknologi",
+                author: "Dimas Pratama",
+                role: "Jurnalis Sains & Teknologi",
+                publishedAt: "2 jam lalu",
+                readTime: "6 menit baca",
+                views: 41250,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80",
+                caption: "Ilustrasi pengembangan model kecerdasan buatan untuk pemrosesan bahasa dan pelestarian budaya.",
+                tags: ["Kecerdasan Buatan", "Inovasi", "Budaya", "Teknologi"],
+                content: [
+                    "BANDUNG — Konsorsium peneliti teknologi bahasa dari berbagai universitas di Indonesia memperkenalkan model kecerdasan buatan sumber terbuka yang dirancang khusus untuk mengenali struktur tata bahasa daerah di Nusantara.",
+                    "Selama ini, sebagian besar model bahasa global hanya berfokus pada bahasa dengan sumber data besar, sehingga bahasa-bahasa lokal dengan penutur terbatas kerap terabaikan dalam ekosistem digital.",
+                    "Melalui perekaman cerita rakyat bersama para penutur asli di daerah terpencil, sistem ini kini dapat diakses secara gratis oleh sekolah dan pengembang aplikasi pendidikan untuk membuat kamus interaktif."
+                ]
+            },
+            {
+                id: 4,
+                title: "Timnas Bulu Tangkis Indonesia Sapu Bersih Tiket Semifinal Turnamen Tur Dunia Akhir Tahun",
+                summary: "Penampilan impresif sektor ganda putra dan tunggal putri memastikan Merah Putih mengamankan empat tempat di babak empat besar setelah menumbangkan unggulan teratas.",
+                category: "Olahraga",
+                author: "Rizky Ramadhan",
+                role: "Reporter Olahraga",
+                publishedAt: "3 jam lalu",
+                readTime: "3 menit baca",
+                views: 31890,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80",
+                caption: "Atmosfer pertandingan bulu tangkis tingkat internasional dengan dukungan penuh suporter.",
+                tags: ["Bulu Tangkis", "Timnas", "Tur Dunia", "Olahraga"],
+                content: [
+                    "JAKARTA — Kontingen bulu tangkis Indonesia tampil memukau pada laga perempat final turnamen penutup musim dengan memastikan empat wakil melaju ke babak semifinal.",
+                    "Kejutan terbesar datang dari sektor tunggal putri yang berhasil membalikkan keadaan setelah tertinggal di gim pertama, bermain sabar menghadapi reli-reli panjang lawan.",
+                    "Pelatih kepala menyatakan kesiapan fisik dan mental para atlet berada pada puncak performa jelang duel krusial memperebutkan tiket final esok hari."
+                ]
+            },
+            {
+                id: 5,
+                title: "Tren Wisata Kebugaran dan 'Slow Travel' Diprediksi Mendominasi Liburan Akhir Tahun",
+                summary: "Wisatawan urban kini lebih memilih destinasi bernuansa alam yang menawarkan ketenangan, kuliner organik, dan aktivitas pemulihan mental dibanding jadwal padat.",
+                category: "Gaya Hidup",
+                author: "Clara Wijaya",
+                role: "Editor Gaya Hidup & Perjalanan",
+                publishedAt: "4 jam lalu",
+                readTime: "4 menit baca",
+                views: 24500,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80",
+                caption: "Aktivitas meditasi dan relaksasi di kawasan pegunungan menjadi pilihan favorit pelancong modern.",
+                tags: ["Kesehatan", "Wisata", "Gaya Hidup", "Mindfulness"],
+                content: [
+                    "YOGYAKARTA — Industri pariwisata mencatat pergeseran perilaku pelancong menjelang musim libur akhir tahun. Alih-alih mengunjungi banyak objek wisata dalam waktu singkat, wisatawan kini mengutamakan kualitas istirahat.",
+                    "Konsep 'slow travel' yang memadukan penginapan ramah lingkungan, lokakarya kerajinan lokal, serta sesi yoga di alam terbuka mengalami peningkatan pemesanan hingga 60 persen dibanding tahun sebelumnya.",
+                    "Psikolog klinis menilai tren ini merupakan respons sehat masyarakat perkotaan terhadap kelelahan digital dan ritme kerja yang serba cepat."
+                ]
+            },
+            {
+                id: 6,
+                title: "Kementerian Pertanian Perluas Lumbung Pangan Cerdas Berbasis Sensor IoT di Sentra Padi",
+                summary: "Pemanfaatan sensor kelembapan tanah dan prediksi cuaca mikro membantu petani menghemat penggunaan air irigasi hingga 40 persen.",
+                category: "Nasional",
+                author: "Hendra Gunawan",
+                role: "Jurnalis Agribisnis",
+                publishedAt: "5 jam lalu",
+                readTime: "4 menit baca",
+                views: 19840,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+                caption: "Penerapan teknologi pertanian presisi di lahan persawahan produktif.",
+                tags: ["Pertanian", "Ketahanan Pangan", "IoT", "Nasional"],
+                content: [
+                    "CIREBON — Program modernisasi pertanian terus diperluas ke sejumlah sentra produksi beras nasional melalui pemasangan jaringan sensor Internet of Things (IoT) di lahan persawahan.",
+                    "Data mengenai kadar nutrisi tanah, curah hujan lokal, dan potensi serangan hama dikirimkan langsung ke ponsel pintar ketua kelompok tani secara real-time.",
+                    "Dengan pemupukan yang lebih presisi, produktivitas panen meningkat rata-rata 18 persen sekaligus mengurangi biaya operasional petani."
+                ]
+            },
+            {
+                id: 7,
+                title: "Startup Energi Terbarukan Asia Tenggara Raih Pendanaan Seri B untuk Ekspansi Baterai Komunitas",
+                summary: "Solusi penyimpanan energi skala lingkungan ini memungkinkan perumahan dan UMKM menyimpan listrik surya untuk digunakan pada malam hari.",
+                category: "Ekonomi",
+                author: "Nadia Kartika",
+                role: "Editor Ekonomi & Finansial",
+                publishedAt: "6 jam lalu",
+                readTime: "5 menit baca",
+                views: 17320,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80",
+                caption: "Instalasi panel surya dan sistem penyimpanan baterai modern untuk kawasan komersial.",
+                tags: ["Startup", "Energi Hijau", "Ekonomi Digital", "Bisnis"],
+                content: [
+                    "SINGAPURA — Perusahaan rintisan teknologi iklim yang beroperasi di Indonesia dan kawasan Asia Tenggara mengumumkan penutupan putaran pendanaan Seri B senilai 45 juta dolar AS.",
+                    "Dana segar tersebut akan digunakan untuk membangun fasilitas perakitan baterai litium-besi-fosfat (LFP) modular yang ditujukan bagi kawasan industri kecil dan perumahan terpadu.",
+                    "Model bisnis berbasis langganan membuat pelaku UMKM dapat beralih ke energi bersih tanpa harus mengeluarkan biaya investasi awal yang mahal."
+                ]
+            },
+            {
+                id: 8,
+                title: "Teleskop Radio Generasi Baru Tangkap Sinyal Galaksi Purba Berusia 13 Miliar Tahun",
+                summary: "Temuan astronomi ini membuka petunjuk baru mengenai bagaimana bintang-bintang pertama terbentuk setelah peristiwa Dentuman Besar.",
+                category: "Teknologi",
+                author: "Dimas Pratama",
+                role: "Jurnalis Sains & Teknologi",
+                publishedAt: "7 jam lalu",
+                readTime: "5 menit baca",
+                views: 28900,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80",
+                caption: "Citra nebula dan gugus galaksi jauh hasil pengamatan observatorium antariksa.",
+                tags: ["Sains", "Antariksa", "Teknologi", "Riset"],
+                content: [
+                    "JAKARTA — Tim astronom internasional yang melibatkan peneliti dari observatorium nasional berhasil memetakan gelombang radio lemah dari gugus galaksi purba yang terbentuk pada awal sejarah alam semesta.",
+                    "Keberhasilan ini dicapai berkat algoritma penyaring derau atmosfer yang mampu memisahkan sinyal kosmik dari gangguan gelombang telekomunikasi bumi.",
+                    "Hasil penelitian tersebut telah dipublikasikan dalam jurnal astrofisika terkemuka dan menjadi rujukan penting bagi studi evolusi galaksi."
+                ]
+            },
+            {
+                id: 9,
+                title: "Pola Tidur Teratur Terbukti Lebih Berpengaruh pada Kesehatan Jantung Dibanding Durasi Semata",
+                summary: "Studi jangka panjang terhadap 60 ribu responden menunjukkan konsistensi jam tidur dan bangun menurunkan risiko gangguan kardiovaskular secara signifikan.",
+                category: "Gaya Hidup",
+                author: "Clara Wijaya",
+                role: "Editor Gaya Hidup & Perjalanan",
+                publishedAt: "8 jam lalu",
+                readTime: "4 menit baca",
+                views: 21670,
+                isFeatured: false,
+                image: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=900&q=80",
+                caption: "Kualitas istirahat malam yang konsisten mendukung ritme sirkadian tubuh.",
+                tags: ["Kesehatan", "Gaya Hidup", "Riset Medis"],
+                content: [
+                    "JAKARTA — Banyak orang berusaha 'membayar utang tidur' di akhir pekan, namun penelitian medis terbaru menunjukkan bahwa jadwal tidur yang tidak teratur justru dapat mengganggu ritme sirkadian tubuh.",
+                    "Responden yang tidur dan bangun pada jam yang konsisten setiap hari—dengan selisih kurang dari 30 menit—memiliki tekanan darah dan profil metabolisme yang jauh lebih stabil.",
+                    "Dokter spesialis jantung menyarankan untuk mengurangi paparan layar gawai satu jam sebelum tidur dan menjaga suhu kamar tetap sejuk."
+                ]
+            }
+
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI
+        // ==========================================
+        let state = {
+            selectedCategory: 'Terkini',
+            searchQuery: '',
+            currentModalArticleId: null
+        };
+
+        // Fallback gambar jika URL gagal dimuat
+        const FALLBACK_IMG = "https://placehold.co/800x450/1e293b/f8fafc?text=WartaNusa+News";
+
+        // ==========================================
+        // 3. INISIALISASI & EVENT LISTENERS
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderCategoryNav();
+            renderAll();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Pencarian Desktop
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+                // Sinkronkan dengan input mobile
+                document.getElementById('mobile-search-input').value = state.searchQuery;
+                renderAll();
+            });
+
+            // Pencarian Mobile
+            const mobileSearchInput = document.getElementById('mobile-search-input');
+            mobileSearchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                searchInput.value = state.searchQuery;
+                clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+                renderAll();
+            });
+
+            // Toggle Search Bar Mobile
+            document.getElementById('mobile-search-toggle').addEventListener('click', () => {
+                const bar = document.getElementById('mobile-search-bar');
+                bar.classList.toggle('hidden');
+                if (!bar.classList.contains('hidden')) {
+                    mobileSearchInput.focus();
+                }
+            });
+
+            // Toggle Mobile Menu (Fokus ke navigasi kategori)
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const nav = document.getElementById('category-nav');
+                nav.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('Pilih kategori berita di bilah navigasi');
+            });
+
+            // Toggle Dark Mode
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+            // Tutup Modal saat klik backdrop atau tombol Escape
+            const modal = document.getElementById('article-modal');
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal || e.target.parentElement === modal) {
+                    closeArticleModal();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeArticleModal();
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. MANAJEMEN TEMA (DARK MODE)
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('wartanusa_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                updateThemeUI(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeUI(false);
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('wartanusa_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        }
+
+        function updateThemeUI(isDark) {
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+            const themeLabel = document.getElementById('theme-label');
+
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                themeLabel.textContent = 'Mode Terang';
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                themeLabel.textContent = 'Mode Gelap';
+            }
+        }
+
+        // ==========================================
+        // 5. FILTER & NAVIGASI KATEGORI
+        // ==========================================
+        function renderCategoryNav() {
+            const nav = document.getElementById('category-nav');
+            nav.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                const activeClasses = isActive
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white';
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${activeClasses}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            state.selectedCategory = category;
+            renderCategoryNav();
+            renderAll();
+        }
+
+        function quickSearch(keyword) {
+            state.searchQuery = keyword;
+            document.getElementById('search-input').value = keyword;
+            document.getElementById('mobile-search-input').value = keyword;
+            document.getElementById('clear-search-btn').classList.remove('hidden');
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('mobile-search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderAll();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            state.selectedCategory = 'Terkini';
+            clearSearch();
+            renderCategoryNav();
+            renderAll();
+        }
+
+        // ==========================================
+        // 6. RENDERING KONTEN BERITA
+        // ==========================================
+        function getFilteredArticles() {
+            return NEWS_ARTICLES.filter(article => {
+                const matchesCategory = state.selectedCategory === 'Terkini' || article.category === state.selectedCategory;
+                const q = state.searchQuery.toLowerCase();
+                const matchesQuery = !q ||
+                    article.title.toLowerCase().includes(q) ||
+                    article.summary.toLowerCase().includes(q) ||
+                    article.category.toLowerCase().includes(q) ||
+                    article.tags.some(tag => tag.toLowerCase().includes(q));
+
+                return matchesCategory && matchesQuery;
+            });
+        }
+
+        function renderAll() {
+            const filtered = getFilteredArticles();
+            updateFilterStatusBar();
+            renderFeaturedArticle(filtered);
+            renderNewsFeed(filtered);
+            renderPopularSidebar();
+        }
+
+        function updateFilterStatusBar() {
+            const bar = document.getElementById('filter-status-bar');
+            const text = document.getElementById('filter-status-text');
+            const hasFilter = state.selectedCategory !== 'Terkini' || state.searchQuery.length > 0;
+
+            if (!hasFilter) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            let parts = [];
+            if (state.selectedCategory !== 'Terkini') parts.push(`Kategori "${state.selectedCategory}"`);
+            if (state.searchQuery) parts.push(`Kata kunci "${state.searchQuery}"`);
+            text.textContent = parts.join(' • ');
+        }
+
+        function renderFeaturedArticle(filteredList) {
+            const container = document.getElementById('featured-section');
+
+            // Sembunyikan banner headline besar saat pengguna sedang mencari kata kunci spesifik
+            if (state.searchQuery.length > 0 || filteredList.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            // Ambil berita featured utama jika di tab 'Terkini', atau berita pertama dari kategori terpilih
+            const featured = filteredList.find(a => a.isFeatured) || filteredList[0];
+
+            container.innerHTML = `
+                <article onclick="openArticleModal(${featured.id})" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-7 relative overflow-hidden bg-slate-200 dark:bg-slate-800 aspect-video lg:aspect-auto lg:min-h-[380px]">
+                        <img 
+                            src="${featured.image}" 
+                            alt="${featured.title}" 
+                            onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <div class="absolute top-4 left-4 flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-brand-600 text-white shadow-md">
+                                Berita Utama
+                            </span>
+                            <span class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900/80 text-white backdrop-blur-sm">
+                                ${featured.category}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
+                                <span class="text-brand-600 dark:text-brand-400 font-bold">${featured.author}</span>
+                                <span>•</span>
+                                <span>${featured.publishedAt}</span>
+                                <span>•</span>
+                                <span>${featured.readTime}</span>
+                            </div>
+                            <h1 class="font-serif text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-snug mb-4 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                                ${featured.title}
+                            </h1>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                                ${featured.summary}
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 group-hover:translate-x-1 transition-transform">
+                                Baca Selengkapnya
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs text-slate-400">${featured.views.toLocaleString('id-ID')} pembaca</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderNewsFeed(filteredList) {
+            const grid = document.getElementById('news-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('article-count');
+            const heading = document.getElementById('feed-heading');
+
+            heading.textContent = state.selectedCategory === 'Terkini'
+                ? 'Berita Terbaru'
+                : `Kanal ${state.selectedCategory}`;
+
+            // Jika headline ditampilkan, kecualikan artikel headline dari daftar grid di bawahnya agar tidak duplikat
+            let feedArticles = filteredList;
+            if (state.searchQuery.length === 0 && filteredList.length > 0) {
+                const featured = filteredList.find(a => a.isFeatured) || filteredList[0];
+                feedArticles = filteredList.filter(a => a.id !== featured.id);
+            }
+
+            if (filteredList.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                countLabel.textContent = '0 artikel';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            countLabel.textContent = `Menampilkan ${feedArticles.length} artikel`;
+
+            grid.innerHTML = feedArticles.map(article => `
+                <article onclick="openArticleModal(${article.id})" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
+                    <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
+                        <img 
+                            src="${article.image}" 
+                            alt="${article.title}" 
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white shadow-sm">
+                            ${article.category}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                                <span>${article.publishedAt}</span>
+                                <span>•</span>
+                                <span>${article.readTime}</span>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors line-clamp-2">
+                                ${article.title}
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                                ${article.summary}
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                            <span class="font-medium text-slate-700 dark:text-slate-300">${article.author}</span>
+                            <span class="text-brand-600 dark:text-brand-400 font-semibold group-hover:underline">Baca &rarr;</span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderPopularSidebar() {
+            const container = document.getElementById('popular-list');
+            // Urutkan berdasarkan jumlah pembaca terbanyak (Top 5)
+            const popular = [...NEWS_ARTICLES]
+                .sort((a, b) => b.views - a.views)
+                .slice(0, 5);
+
+            container.innerHTML = popular.map((item, idx) => `
+                <article onclick="openArticleModal(${item.id})" class="group cursor-pointer flex items-start gap-3.5 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-none last:pb-0">
+                    <span class="shrink-0 w-7 h-7 rounded-lg ${idx < 3 ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'} font-extrabold text-xs flex items-center justify-center mt-0.5">
+                        ${idx + 1}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                            ${item.category}
+                        </span>
+                        <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug mt-0.5 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors line-clamp-2">
+                            ${item.title}
+                        </h4>
+                        <span class="text-[11px] text-slate-400 mt-1 block">
+                            ${item.views.toLocaleString('id-ID')} dibaca • ${item.publishedAt}
+                        </span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ==========================================
+        // 7. MODAL BACA ARTIKEL LENGKAP & UTILITAS
+        // ==========================================
+        function openArticleModal(articleId) {
+            const article = NEWS_ARTICLES.find(a => a.id === articleId);
+            if (!article) return;
+
+            state.currentModalArticleId = articleId;
+            article.views += 1; // Tambah jumlah pembaca secara interaktif
+            renderPopularSidebar();
+
+            // Isi data ke modal
+            document.getElementById('modal-category').textContent = article.category;
+            document.getElementById('modal-read-time').textContent = `• ${article.readTime}`;
+            document.getElementById('modal-title').textContent = article.title;
+            document.getElementById('modal-author').textContent = `${article.author} — ${article.role}`;
+            document.getElementById('modal-date').textContent = `Diterbitkan ${article.publishedAt}`;
+            document.getElementById('modal-views').textContent = `${article.views.toLocaleString('id-ID')} kali dibaca`;
+
+            // Inisial avatar penulis
+            const initials = article.author.split(' ').map(n => n[0]).join('').slice(0, 2);
+            document.getElementById('modal-author-avatar').textContent = initials;
+
+            const imgEl = document.getElementById('modal-image');
+            imgEl.src = article.image;
+            imgEl.alt = article.title;
+            imgEl.onerror = function () { this.onerror = null; this.src = FALLBACK_IMG; };
+
+            document.getElementById('modal-caption').textContent = article.caption;
+
+            // Render paragraf artikel
+            document.getElementById('modal-body').innerHTML = article.content
+                .map((para, index) => {
+                    if (index === 0) {
+                        return `<p class="font-medium text-slate-900 dark:text-slate-100">${para}</p>`;
+                    }
+                    return `<p>${para}</p>`;
+                })
+                .join('');
+
+            // Render tagar
+            document.getElementById('modal-tags').innerHTML = article.tags
+                .map(tag => `
+                    <button onclick="closeArticleModal(); quickSearch('${tag}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-600 hover:text-white transition-colors">
+                        #${tag}
+                    </button>
+                `).join('');
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function copyArticleLink() {
+            const article = NEWS_ARTICLES.find(a => a.id === state.currentModalArticleId);
+            const shareText = article ? `${article.title} — WartaNusa` : window.location.href;
+
+            const tempInput = document.createElement('input');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('Judul & tautan artikel disalin ke papan klip!');
+        }
+
+        function handleSubscribe(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('newsletter-email');
+            if (emailInput.value) {
+                showToast(`Terima kasih! Buletin dikirim ke ${emailInput.value}`);
+                emailInput.value = '';
+            }
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+    </script>
+</body>
+
+</html>
